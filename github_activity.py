@@ -3,6 +3,9 @@ This script should be able to fetch data from GET /users/{username}/events endpo
 '''
 
 import argparse
+from urllib.request import Request, urlopen
+from urllib.error import URLError
+import json
 
 # provide a GitHub username as a command-line argument
 github_parser = argparse.ArgumentParser(description='Fetch recent activity of a GitHub user.')
@@ -20,6 +23,23 @@ elif len(args.username) > 1:
     exit(1)
 
 username = args.username[0]
+
+# fetch recent events from the GitHub API for the provided username
+github_api_url = f'https://api.github.com/users/{username}/events'
+req = Request(github_api_url, headers={'User-Agent': 'Mozilla/5.0'})
+try:
+    response = urlopen(req)
+    data = json.loads(response.read().decode())
+    print(data)
+except URLError as e:
+    if hasattr(e, 'reason'):
+        print(f"Failed to reach the server. Reason: {e.reason}")
+    elif hasattr(e, 'code'):
+        print(f"The server couldn't fulfill the request. Error code: {e.code}")
+
+
+
+
 
 
 
