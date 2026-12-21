@@ -1,1 +1,6 @@
+
+# venv
 github_user_venv/
+
+# raw .jsons
+*.json
