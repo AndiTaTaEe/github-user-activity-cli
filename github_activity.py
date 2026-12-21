@@ -42,10 +42,28 @@ def format_push_event(event: dict, fetch_count: bool = True) -> str:
 
     commit_count = _get_commit_count(repo_name, payload) if fetch_count else None
     if commit_count is None:
-        return f"- Pushed 0 commits to {repo_name}"
+        return f"- Pushed commits to {repo_name}"
 
     label = "commit" if commit_count == 1 else "commits"
     return f"- Pushed {commit_count} {label} to {repo_name}"
+
+
+def format_issue_event(event: dict) -> str:
+    """
+    format an IssuesEvent dictionary into a readable activity line
+    """
+    action = event.get("payload", {}).get("action", "performed an action on")
+    issue_number = event.get("payload", {}).get("issue", {}).get("number", "unknown issue")
+    repo_name = event.get("repo", {}).get("name", "unknown repository")
+    return f"- {action.capitalize()} issue #{issue_number} in {repo_name}"
+
+def format_watch_event(event: dict) -> str:
+    """
+    format a WatchEvent dictionary (starred) into a readable activity line
+    """
+    repo_name = event.get("repo", {}).get("name", "unknown repository")
+    return f"- Starred {repo_name}"
+
 
 # fetch recent events from the GitHub API for the provided username
 def fetch_user_events(username):
@@ -57,13 +75,17 @@ def fetch_user_events(username):
             for event in data:
                 if event.get("type") == "PushEvent":
                     print(format_push_event(event))
+                elif event.get("type") == "IssuesEvent":
+                    print(format_issue_event(event))
+                elif event.get("type") == "WatchEvent":
+                    print(format_watch_event(event))
         
     except URLError as e:
-        if hasattr(e, 'reason'):
-            print(f"Failed to reach the server. Reason: {e.reason}")
-        elif hasattr(e, 'code'):
+        if hasattr(e, 'code'):
             print(f"The server couldn't fulfill the request. Error code: {e.code}")
-    
+        elif hasattr(e, 'reason'):
+            print(f"Failed to reach the server. Reason: {e.reason}")
+
 
 def main():
     # provide a GitHub username as a command-line argument
