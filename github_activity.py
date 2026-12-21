@@ -42,6 +42,8 @@ def fetch_user_events(username):
                 activity_line = _parse_event(event)
                 if activity_line:
                     print(activity_line)
+            if not data:
+                print(f"No recent activity found for user '{username}'.")
     except URLError as e:
         if hasattr(e, 'code'):
             print(f"The server couldn't fulfill the request. Error code: {e.code}")
