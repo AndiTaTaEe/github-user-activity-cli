@@ -4,3 +4,6 @@ github_user_venv/
 
 # raw .jsons
 *.json
+
+# compiled python files
+__pycache__/

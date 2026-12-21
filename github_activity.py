@@ -9,10 +9,9 @@ import json
 
 from utils.format_events import format_push_event, format_issue_event, format_watch_event, format_pull_request_event, format_fork_event, format_create_event, format_issue_comment_event
 
-
 def _parse_event(event: dict) -> str:
     """
-    parse a GitHub event dictionary and return a formatted string based on the event type
+    Parse a GitHub event and return a formatted string representing the activity.
     """
     event_type = event.get("type")
     if event_type == "PushEvent":
@@ -40,8 +39,9 @@ def fetch_user_events(username):
         with urlopen(req, timeout=10) as response:
             data = json.loads(response.read().decode("utf-8"))
             for event in data:
-                formatted_event = _parse_event(event)
-                print(formatted_event)
+                activity_line = _parse_event(event)
+                if activity_line:
+                    print(activity_line)
     except URLError as e:
         if hasattr(e, 'code'):
             print(f"The server couldn't fulfill the request. Error code: {e.code}")

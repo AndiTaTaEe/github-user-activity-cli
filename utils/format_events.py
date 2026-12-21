@@ -73,27 +73,23 @@ def format_fork_event(event: dict) -> str:
     """
     format a ForkEvent dictionary into a readable activity line
     """
-    action = event.get("payload", {}).get("action", "forked")
     repo_name = event.get("repo", {}).get("name", "unknown repository")
     forkee_name = event.get("payload", {}).get("forkee", {}).get("full_name", "unknown fork")
-
-    return f"- {action.capitalize()} {repo_name} to {forkee_name}"
+    return f"- Forked {repo_name} to {forkee_name}"
 
 def format_create_event(event: dict) -> str:
     """
     format a CreateEvent dictionary into a readable activity line
     """
-    ref_type = event.get("payload", {}).get("ref_type", "unknown type")
-    ref_name = event.get("payload", {}).get("ref", "unknown reference")
+    ref_type = event.get("payload", {}).get("ref_type", "unknown reference")
     repo_name = event.get("repo", {}).get("name", "unknown repository")
-
-    return f"- Created {ref_type} '{ref_name}' in {repo_name}"
+    return f"- Created {ref_type} in {repo_name}"
 
 def format_issue_comment_event(event: dict) -> str:
     """
     format an IssueCommentEvent dictionary into a readable activity line
     """
-    action = event.get("payload", {}).get("action", "created a comment on")
+    action = event.get("payload", {}).get("action", "performed an action on")
     issue_number = event.get("payload", {}).get("issue", {}).get("number", "unknown issue")
     repo_name = event.get("repo", {}).get("name", "unknown repository")
     return f"- {action.capitalize()} comment on issue #{issue_number} in {repo_name}"
